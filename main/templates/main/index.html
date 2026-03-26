@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apex Auto Gallery | Premium Vehicles</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            400: '#eab308', // Gold/Yellow
+                            500: '#ca8a04',
+                            600: '#a16207',
+                        },
+                        dark: {
+                            900: '#0a0a0a',
+                            800: '#171717',
+                            700: '#262626',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0a0a0a;
+            color: #f5f5f5;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #171717;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3f3f46;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ca8a04;
+        }
+
+        .hero-bg {
+            background-image: linear-gradient(to right, rgba(10, 10, 10, 0.9) 0%, rgba(10, 10, 10, 0.4) 100%), url('https://images.unsplash.com/photo-1553440569-bcc63803a83d?auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .glass-panel {
+            background: rgba(23, 23, 23, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .car-card-image {
+            transition: transform 0.5s ease;
+        }
+        .car-card:hover .car-card-image {
+            transform: scale(1.05);
+        }
+
+        /* Toast Animation */
+        @keyframes slideInUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .toast-enter {
+            animation: slideInUp 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="antialiased overflow-x-hidden">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 glass-panel border-b-0 border-white/10 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex-shrink-0 flex items-center cursor-pointer" onclick="window.scrollTo(0,0)">
+                    <i class="fa-solid fa-gem text-brand-500 text-2xl mr-2"></i>
+                    <span class="font-bold text-xl tracking-wider uppercase">Apex Auto</span>
+                </div>
+                <div class="hidden md:flex space-x-8 items-center">
+                    <a href="#home" class="text-gray-300 hover:text-brand-500 transition px-3 py-2 text-sm font-medium">Home</a>
+                    <a href="#featured" class="text-gray-300 hover:text-brand-500 transition px-3 py-2 text-sm font-medium">Featured</a>
+                    <a href="#catalog" class="text-gray-300 hover:text-brand-500 transition px-3 py-2 text-sm font-medium">Inventory</a>
+                    <a href="#about" class="text-gray-300 hover:text-brand-500 transition px-3 py-2 text-sm font-medium">About</a>
+                    <a href="#contact" class="text-gray-300 hover:text-brand-500 transition px-3 py-2 text-sm font-medium">Contact</a>
+                </div>
+                <div class="flex items-center space-x-6">
+                    <button class="text-gray-300 hover:text-brand-500 transition relative" onclick="toggleView('favorites')">
+                        <i class="fa-regular fa-heart text-xl"></i>
+                        <span id="fav-count" class="absolute -top-2 -right-2 bg-brand-500 text-white text-xs rounded-full h-4 w-4 flex items-center justify-center hidden">0</span>
+                    </button>
+                    <button class="text-gray-300 hover:text-brand-500 transition relative" onclick="toggleView('cart')">
+                        <i class="fa-solid fa-cart-shopping text-xl"></i>
+                        <span id="cart-count" class="absolute -top-2 -right-2 bg-brand-500 text-white text-xs rounded-full h-4 w-4 flex items-center justify-center hidden">0</span>
+                    </button>
+                    <!-- Mobile menu button -->
+                    <div class="md:hidden flex items-center ml-4">
+                        <button id="mobile-menu-btn" class="text-gray-300 hover:text-white focus:outline-none">
+                            <i class="fa-solid fa-bars text-2xl"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-dark-800 border-t border-white/10">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#home" class="block px-3 py-2 text-base font-medium text-gray-300 hover:text-brand-500">Home</a>
+                <a href="#catalog" class="block px-3 py-2 text-base font-medium text-gray-300 hover:text-brand-500">Inventory</a>
+                <a href="#contact" class="block px-3 py-2 text-base font-medium text-gray-300 hover:text-brand-500">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-bg h-screen flex items-center relative pt-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
+            <div class="max-w-2xl">
+                <span class="text-brand-500 font-semibold tracking-wider uppercase text-sm mb-4 block">Excellence in Motion</span>
+                <h1 class="text-5xl md:text-7xl font-bold text-white mb-6 leading-tight">Discover Your <br>Dream Car.</h1>
+                <p class="text-lg text-gray-300 mb-8 max-w-xl">Explore our curated collection of premium luxury, sports, and electric vehicles. Where engineering meets art.</p>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <a href="#catalog" class="bg-brand-500 hover:bg-brand-600 text-white px-8 py-3 rounded-md font-medium transition text-center">
+                        Explore Inventory
+                    </a>
+                    <a href="#contact" class="bg-transparent border border-white/30 hover:bg-white/10 text-white px-8 py-3 rounded-md font-medium transition text-center">
+                        Book a Test Drive
+                    </a>
+                </div>
+            </div>
+        </div>
+        <!-- Scroll indicator -->
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce hidden md:block">
+            <a href="#featured" class="text-gray-400 hover:text-white transition">
+                <i class="fa-solid fa-chevron-down text-2xl"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- Featured Cars Section -->
+    <section id="featured" class="py-20 bg-dark-900 border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-end mb-12">
+                <div>
+                    <h2 class="text-3xl md:text-4xl font-bold text-white mb-2">Featured Vehicles</h2>
+                    <p class="text-gray-400">Handpicked selections from our premium showroom.</p>
+                </div>
+                <a href="#catalog" class="hidden md:flex items-center text-brand-500 hover:text-brand-400 font-medium transition">
+                    View All <i class="fa-solid fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="featured-grid">
+                <!-- Featured cars dynamically injected here -->
+            </div>
+            
+            <div class="mt-8 text-center md:hidden">
+                <a href="#catalog" class="inline-flex items-center text-brand-500 hover:text-brand-400 font-medium transition">
+                    View All <i class="fa-solid fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Full Catalog Section -->
+    <section id="catalog" class="py-20 bg-dark-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">Complete Inventory</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Use our advanced filters to find the perfect vehicle that matches your lifestyle and preferences.</p>
+            </div>
+
+            <div class="flex flex-col lg:flex-row gap-8">
+                <!-- Sidebar Filters -->
+                <div class="w-full lg:w-1/4">
+                    <div class="bg-dark-900 rounded-xl p-6 border border-white/5 sticky top-28 shadow-xl">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-xl font-bold"><i class="fa-solid fa-sliders text-brand-500 mr-2"></i> Filters</h3>
+                            <button onclick="resetFilters()" class="text-sm text-gray-400 hover:text-white transition">Reset</button>
+                        </div>
+                        
+                        <!-- Search -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-400 mb-2">Search</label>
+                            <div class="relative">
+                                <input type="text" id="search-input" placeholder="Model, keyword..." class="w-full bg-dark-800 border border-white/10 rounded-lg py-2 pl-10 pr-4 text-white focus:outline-none focus:border-brand-500 transition">
+                                <i class="fa-solid fa-search absolute left-3 top-3 text-gray-500"></i>
+                            </div>
+                        </div>
+
+                        <!-- Brand -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-400 mb-2">Brand</label>
+                            <select id="brand-filter" class="w-full bg-dark-800 border border-white/10 rounded-lg py-2 px-4 text-white focus:outline-none focus:border-brand-500 transition appearance-none">
+                                <option value="all">All Brands</option>
+                                <!-- Brands dynamically injected -->
+                            </select>
+                        </div>
+
+                        <!-- Price Range -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-400 mb-2">Max Price: $<span id="price-display">600,000</span></label>
+                            <input type="range" id="price-filter" min="0" max="600000" step="10000" value="600000" class="w-full accent-brand-500 h-2 bg-dark-800 rounded-lg appearance-none cursor-pointer">
+                        </div>
+
+                        <!-- Transmission -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-400 mb-2">Transmission</label>
+                            <div class="space-y-2">
+                                <label class="flex items-center space-x-3 cursor-pointer">
+                                    <input type="radio" name="transmission" value="all" checked class="text-brand-500 focus:ring-brand-500 bg-dark-800 border-gray-600">
+                                    <span class="text-gray-300">All</span>
+                                </label>
+                                <label class="flex items-center space-x-3 cursor-pointer">
+                                    <input type="radio" name="transmission" value="Automatic" class="text-brand-500 focus:ring-brand-500 bg-dark-800 border-gray-600">
+                                    <span class="text-gray-300">Automatic</span>
+                                </label>
+                                <label class="flex items-center space-x-3 cursor-pointer">
+                                    <input type="radio" name="transmission" value="Manual" class="text-brand-500 focus:ring-brand-500 bg-dark-800 border-gray-600">
+                                    <span class="text-gray-300">Manual</span>
+                                </label>
+                                <label class="flex items-center space-x-3 cursor-pointer">
+                                    <input type="radio" name="transmission" value="Single-Speed" class="text-brand-500 focus:ring-brand-500 bg-dark-800 border-gray-600">
+                                    <span class="text-gray-300">Single-Speed (EV)</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Catalog -->
+                <div class="w-full lg:w-3/4">
+                    <!-- Top Bar -->
+                    <div class="flex flex-col sm:flex-row justify-between items-center bg-dark-900 rounded-xl p-4 border border-white/5 mb-6">
+                        <div class="text-gray-400 mb-4 sm:mb-0">
+                            Showing <span id="results-count" class="text-white font-bold">0</span> vehicles
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <label class="text-sm text-gray-400">Sort by:</label>
+                            <select id="sort-select" class="bg-dark-800 border border-white/10 rounded-lg py-1 px-3 text-white text-sm focus:outline-none focus:border-brand-500 transition">
+                                <option value="default">Default</option>
+                                <option value="price-asc">Price: Low to High</option>
+                                <option value="price-desc">Price: High to Low</option>
+                                <option value="year-desc">Year: Newest First</option>
+                                <option value="year-asc">Year: Oldest First</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Grid -->
+                    <div id="catalog-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                        <!-- Cars dynamically injected here -->
+                    </div>
+
+                    <!-- No Results -->
+                    <div id="no-results" class="hidden text-center py-20 bg-dark-900 rounded-xl border border-white/5">
+                        <i class="fa-solid fa-car-side text-6xl text-gray-600 mb-4"></i>
+                        <h3 class="text-2xl font-bold text-white mb-2">No vehicles found</h3>
+                        <p class="text-gray-400">Try adjusting your filters or search criteria.</p>
+                        <button onclick="resetFilters()" class="mt-4 bg-brand-500 hover:bg-brand-600 text-white px-6 py-2 rounded-md transition">Reset Filters</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-20 bg-dark-900 relative overflow-hidden">
+        <!-- Abstract background elements -->
+        <div class="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 rounded-full bg-brand-500/5 blur-3xl"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="flex flex-col lg:flex-row items-center gap-12">
+                <div class="w-full lg:w-1/2">
+                    <img src="https://images.unsplash.com/photo-1562337589-136ec27b8ab6?auto=format&fit=crop&w=800&q=80" alt="Showroom" class="rounded-xl shadow-2xl border border-white/10">
+                </div>
+                <div class="w-full lg:w-1/2">
+                    <h2 class="text-3xl md:text-4xl font-bold text-white mb-6">Redefining the Luxury Dealership Experience</h2>
+                    <p class="text-gray-400 mb-6 leading-relaxed">
+                        At Apex Auto Gallery, we believe acquiring a premium vehicle should be as exhilarating as driving one. Founded in 2010, we've established ourselves as the premier destination for discerning enthusiasts seeking the extraordinary.
+                    </p>
+                    <p class="text-gray-400 mb-8 leading-relaxed">
+                        Our curated inventory features the pinnacle of automotive engineering—from timeless classics to the bleeding edge of electric hypercars. Every vehicle undergoes a rigorous 150-point inspection to ensure perfection.
+                    </p>
+                    <div class="grid grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="text-brand-500 text-3xl font-bold mb-1">500+</h4>
+                            <p class="text-sm text-gray-500 uppercase tracking-wider">Vehicles Delivered</p>
+                        </div>
+                        <div>
+                            <h4 class="text-brand-500 text-3xl font-bold mb-1">100%</h4>
+                            <p class="text-sm text-gray-500 uppercase tracking-wider">Client Satisfaction</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-20 bg-dark-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">Get In Touch</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Schedule a private viewing, inquire about a specific vehicle, or discuss bespoke sourcing.</p>
+            </div>
+
+            <div class="flex flex-col lg:flex-row gap-12">
+                <!-- Info -->
+                <div class="w-full lg:w-1/3 space-y-8">
+                    <div class="flex items-start">
+                        <div class="flex-shrink-0 w-12 h-12 bg-dark-900 rounded-full flex items-center justify-center border border-white/5">
+                            <i class="fa-solid fa-location-dot text-brand-500 text-xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <h4 class="text-lg font-bold text-white">Visit Our Showroom</h4>
+                            <p class="text-gray-400 mt-1">100 Prestige Way<br>Beverly Hills, CA 90210</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start">
+                        <div class="flex-shrink-0 w-12 h-12 bg-dark-900 rounded-full flex items-center justify-center border border-white/5">
+                            <i class="fa-solid fa-phone text-brand-500 text-xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <h4 class="text-lg font-bold text-white">Call Us</h4>
+                            <p class="text-gray-400 mt-1">+1 (800) 555-APEX<br>Mon-Sat: 9am - 7pm</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start">
+                        <div class="flex-shrink-0 w-12 h-12 bg-dark-900 rounded-full flex items-center justify-center border border-white/5">
+                            <i class="fa-solid fa-envelope text-brand-500 text-xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <h4 class="text-lg font-bold text-white">Email Us</h4>
+                            <p class="text-gray-400 mt-1">concierge@apexauto.com<br>24/7 Support</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form -->
+                <div class="w-full lg:w-2/3 bg-dark-900 p-8 rounded-xl border border-white/5">
+                    <form onsubmit="event.preventDefault(); showToast('Message sent successfully. We will contact you soon.'); this.reset();" class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-400 mb-2">First Name</label>
+                                <input type="text" required class="w-full bg-dark-800 border border-white/10 rounded-lg py-3 px-4 text-white focus:outline-none focus:border-brand-500 transition">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-400 mb-2">Last Name</label>
+                                <input type="text" required class="w-full bg-dark-800 border border-white/10 rounded-lg py-3 px-4 text-white focus:outline-none focus:border-brand-500 transition">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-400 mb-2">Email Address</label>
+                            <input type="email" required class="w-full bg-dark-800 border border-white/10 rounded-lg py-3 px-4 text-white focus:outline-none focus:border-brand-500 transition">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-400 mb-2">Message</label>
+                            <textarea rows="4" required class="w-full bg-dark-800 border border-white/10 rounded-lg py-3 px-4 text-white focus:outline-none focus:border-brand-500 transition resize-none"></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-brand-500 hover:bg-brand-600 text-white font-bold py-3 px-4 rounded-lg transition">
+                            Send Message
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark-900 border-t border-white/5 pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                <div class="col-span-1 md:col-span-2">
+                    <div class="flex items-center mb-4">
+                        <i class="fa-solid fa-gem text-brand-500 text-2xl mr-2"></i>
+                        <span class="font-bold text-xl tracking-wider uppercase">Apex Auto</span>
+                    </div>
+                    <p class="text-gray-400 max-w-sm mb-6">The ultimate destination for luxury, performance, and exotic vehicles worldwide.</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="w-10 h-10 rounded-full bg-dark-800 flex items-center justify-center text-gray-400 hover:text-white hover:bg-brand-500 transition"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-dark-800 flex items-center justify-center text-gray-400 hover:text-white hover:bg-brand-500 transition"><i class="fa-brands fa-twitter"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-dark-800 flex items-center justify-center text-gray-400 hover:text-white hover:bg-brand-500 transition"><i class="fa-brands fa-youtube"></i></a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-4 uppercase text-sm tracking-wider">Quick Links</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#home" class="text-gray-400 hover:text-brand-500 transition">Home</a></li>
+                        <li><a href="#catalog" class="text-gray-400 hover:text-brand-500 transition">Inventory</a></li>
+                        <li><a href="#about" class="text-gray-400 hover:text-brand-500 transition">About Us</a></li>
+                        <li><a href="#contact" class="text-gray-400 hover:text-brand-500 transition">Contact</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-4 uppercase text-sm tracking-wider">Legal</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-brand-500 transition">Privacy Policy</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-brand-500 transition">Terms of Service</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-brand-500 transition">Financing</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-white/10 pt-8 text-center text-gray-500 text-sm">
+                &copy; 2026 Apex Auto Gallery. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Car Detail Modal -->
+    <div id="car-modal" class="fixed inset-0 z-[100] hidden">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeModal()"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-5xl max-h-[90vh] overflow-y-auto">
+            <div class="bg-dark-900 rounded-2xl overflow-hidden border border-white/10 shadow-2xl relative m-4">
+                <button onclick="closeModal()" class="absolute top-4 right-4 z-10 w-10 h-10 bg-black/50 hover:bg-brand-500 rounded-full flex items-center justify-center text-white transition backdrop-blur-md">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <div class="flex flex-col md:flex-row" id="modal-content">
+                    <!-- Modal content dynamically injected -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[200] flex flex-col gap-3"></div>
+
+    <!-- Data and Logic -->
+    <script>
+        // Data structure matching requirements
+        const cars = [
+            { id: 1, brand: "Toyota", name: "Supra GR", model: "Premium", year: 2024, price: 55400, image: "https://images.unsplash.com/photo-1611821559981-229215c00e12?auto=format&fit=crop&w=800&q=80", engine: "3.0L Inline-6 Turbo", mileage: "15 mi", transmission: "Automatic", description: "A legendary sports car revived with modern engineering and breathtaking performance. Precision handling and explosive acceleration.", featured: false },
+            { id: 2, brand: "BMW", name: "M4 Competition", model: "xDrive", year: 2024, price: 85300, image: "https://images.unsplash.com/photo-1614200187524-dc4b892acf16?auto=format&fit=crop&w=800&q=80", engine: "3.0L Twin-Turbo I6", mileage: "0 mi", transmission: "Automatic", description: "The definitive driving machine. Razor-sharp dynamics paired with aggressive styling and uncompromising luxury.", featured: true },
+            { id: 3, brand: "Mercedes-Benz", name: "AMG GT", model: "Coupe", year: 2023, price: 118600, image: "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=800&q=80", engine: "4.0L V8 Biturbo", mileage: "1,200 mi", transmission: "Automatic", description: "A masterclass in grand touring. V8 roar, stunning silhouette, and an interior wrapped in bespoke materials.", featured: true },
+            { id: 4, brand: "Audi", name: "R8 V10", model: "Performance", year: 2023, price: 161300, image: "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?auto=format&fit=crop&w=800&q=80", engine: "5.2L Naturally Aspirated V10", mileage: "800 mi", transmission: "Automatic", description: "The everyday supercar. An intoxicating naturally aspirated V10 symphony paired with legendary Quattro all-wheel drive.", featured: false },
+            { id: 5, brand: "Tesla", name: "Model S", model: "Plaid", year: 2024, price: 89990, image: "https://images.unsplash.com/photo-1560958089-b8a1929cea89?auto=format&fit=crop&w=800&q=80", engine: "Tri-Motor Electric", mileage: "25 mi", transmission: "Single-Speed", description: "Shattering records with its mind-bending acceleration while comfortably seating five. The future of high-speed travel.", featured: false },
+            { id: 6, brand: "Porsche", name: "911 Turbo S", model: "992", year: 2024, price: 230400, image: "https://images.unsplash.com/photo-1503376760302-8a9d150cb8e2?auto=format&fit=crop&w=800&q=80", engine: "3.8L Twin-Turbo Flat-6", mileage: "120 mi", transmission: "Automatic", description: "The benchmark. Unflappable composure, ballistic speed, and daily-drivable practicality in an iconic shape.", featured: true },
+            { id: 7, brand: "Nissan", name: "GT-R", model: "Nismo", year: 2024, price: 221090, image: "https://images.unsplash.com/photo-1605816988012-7bb3d09a896d?auto=format&fit=crop&w=800&q=80", engine: "3.8L Twin-Turbo V6", mileage: "50 mi", transmission: "Automatic", description: "Godzilla returns with sharper aerodynamics and track-tuned suspension. A technological tour-de-force.", featured: false },
+            { id: 8, brand: "Honda", name: "NSX", model: "Type S", year: 2022, price: 171495, image: "https://images.unsplash.com/photo-1610884568019-2169b177e77a?auto=format&fit=crop&w=800&q=80", engine: "3.5L Twin-Turbo V6 Hybrid", mileage: "3,500 mi", transmission: "Automatic", description: "The swan song of a hybrid supercar legend. Instant torque delivery and telepathic handling.", featured: false },
+            { id: 9, brand: "Hyundai", name: "Ioniq 5 N", model: "Performance", year: 2024, price: 66100, image: "https://images.unsplash.com/photo-1669022633096-7c91d4e74df3?auto=format&fit=crop&w=800&q=80", engine: "Dual-Motor Electric", mileage: "10 mi", transmission: "Single-Speed", description: "Proof that EVs can be profoundly fun. Simulated gearshifts, drift mode, and 641 horsepower.", featured: false },
+            { id: 10, brand: "Kia", name: "EV6", model: "GT", year: 2024, price: 61600, image: "https://images.unsplash.com/photo-1633511130097-90cb897282b0?auto=format&fit=crop&w=800&q=80", engine: "Dual-Motor Electric", mileage: "15 mi", transmission: "Single-Speed", description: "A silent assassin that outpaces supercars off the line, wrapped in striking, futuristic crossover bodywork.", featured: false },
+            { id: 11, brand: "Chevrolet", name: "Corvette", model: "Z06", year: 2024, price: 112700, image: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=800&q=80", engine: "5.5L Flat-Plane Crank V8", mileage: "200 mi", transmission: "Automatic", description: "An American exotic with a screaming 8,600 RPM redline. Mid-engine dynamics that rival Europe's best.", featured: false },
+            { id: 12, brand: "Ford", name: "Mustang", model: "Dark Horse", year: 2024, price: 61510, image: "https://images.unsplash.com/photo-1584345604476-8ac413cd10db?auto=format&fit=crop&w=800&q=80", engine: "5.0L Coyote V8", mileage: "0 mi", transmission: "Manual", description: "The pinnacle of the new-generation Mustang. Track-focused cooling, aggressive aero, and pure V8 muscle.", featured: false },
+            { id: 13, brand: "Lexus", name: "LC 500", model: "Inspiration", year: 2024, price: 106050, image: "https://images.unsplash.com/photo-1604085572504-a392ddf0d86a?auto=format&fit=crop&w=800&q=80", engine: "5.0L Naturally Aspirated V8", mileage: "500 mi", transmission: "Automatic", description: "A concept car for the road. Breathtaking design, an exquisite interior, and a gloriously rich V8 soundtrack.", featured: false },
+            { id: 14, brand: "Mazda", name: "MX-5 Miata", model: "RF Club", year: 2024, price: 40210, image: "https://images.unsplash.com/photo-1590362891991-f776e747a588?auto=format&fit=crop&w=800&q=80", engine: "2.0L Inline-4", mileage: "10 mi", transmission: "Manual", description: "The purest driving experience available today. Lightweight, perfectly balanced, and immensely joyful to drive.", featured: false },
+            { id: 15, brand: "Volkswagen", name: "Golf R", model: "333 Edition", year: 2024, price: 46890, image: "https://images.unsplash.com/photo-1616422285623-14fb7794ae6d?auto=format&fit=crop&w=800&q=80", engine: "2.0L Turbocharged I4", mileage: "45 mi", transmission: "Automatic", description: "The ultimate hot hatch. Sophisticated all-wheel drive, refined interior, and blistering real-world pace.", featured: false },
+            { id: 16, brand: "Lamborghini", name: "Revuelto", model: "HPEV", year: 2024, price: 608358, image: "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=800&q=80", engine: "6.5L V12 Plug-in Hybrid", mileage: "100 mi", transmission: "Automatic", description: "The next chapter in Sant'Agata's V12 lineage. Hybridized for over 1000 horsepower of sheer, unadulterated drama.", featured: true },
+            { id: 17, brand: "Ferrari", name: "SF90", model: "Stradale", year: 2023, price: 524814, image: "https://images.unsplash.com/photo-1592198084033-aade902d1aae?auto=format&fit=crop&w=800&q=80", engine: "4.0L Twin-Turbo V8 Hybrid", mileage: "600 mi", transmission: "Automatic", description: "Maranello's technological flagship. Mind-boggling speed delivered with precision and flair.", featured: false },
+            { id: 18, brand: "McLaren", name: "750S", model: "Spider", year: 2024, price: 345000, image: "https://images.unsplash.com/photo-1620882814836-98ee383c3162?auto=format&fit=crop&w=800&q=80", engine: "4.0L Twin-Turbo V8", mileage: "25 mi", transmission: "Automatic", description: "Lighter, sharper, and more powerful. Hydraulic steering provides unmatched feedback on road and track.", featured: false },
+            { id: 19, brand: "Bentley", name: "Continental", model: "GT Speed", year: 2024, price: 302025, image: "https://images.unsplash.com/photo-1620021312520-22cba18d1976?auto=format&fit=crop&w=800&q=80", engine: "6.0L Twin-Turbo W12", mileage: "300 mi", transmission: "Automatic", description: "The ultimate cross-continental cruiser. Effortless torque, supreme comfort, and aristocratic presence.", featured: false },
+            { id: 20, brand: "Rolls-Royce", name: "Ghost", model: "Black Badge", year: 2024, price: 393500, image: "https://images.unsplash.com/photo-1631856955099-158226065609?auto=format&fit=crop&w=800&q=80", engine: "6.75L Twin-Turbo V12", mileage: "150 mi", transmission: "Automatic", description: "The subversive alter ego of luxury. Whisper-quiet ride quality with a commanding, darkened aesthetic.", featured: false }
+        ];
+
+        // State
+        let favorites = new Set();
+        let cart = new Set();
+        let currentFilter = {
+            search: '',
+            brand: 'all',
+            maxPrice: 600000,
+            transmission: 'all',
+            sort: 'default'
+        };
+
+        // DOM Elements
+        const catalogGrid = document.getElementById('catalog-grid');
+        const featuredGrid = document.getElementById('featured-grid');
+        const searchInput = document.getElementById('search-input');
+        const brandFilter = document.getElementById('brand-filter');
+        const priceFilter = document.getElementById('price-filter');
+        const priceDisplay = document.getElementById('price-display');
+        const transmissionRadios = document.querySelectorAll('input[name="transmission"]');
+        const sortSelect = document.getElementById('sort-select');
+        const resultsCount = document.getElementById('results-count');
+        const noResults = document.getElementById('no-results');
+        const modal = document.getElementById('car-modal');
+        const modalContent = document.getElementById('modal-content');
+
+        // Initialization
+        function init() {
+            populateBrands();
+            renderFeatured();
+            applyFilters();
+            setupEventListeners();
+            
+            // Mobile Menu Toggle
+            document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+                document.getElementById('mobile-menu').classList.toggle('hidden');
+            });
+
+            // Navbar scroll effect
+            window.addEventListener('scroll', () => {
+                const nav = document.getElementById('navbar');
+                if (window.scrollY > 50) {
+                    nav.classList.add('bg-dark-900', 'shadow-lg');
+                    nav.classList.remove('glass-panel');
+                } else {
+                    nav.classList.remove('bg-dark-900', 'shadow-lg');
+                    nav.classList.add('glass-panel');
+                }
+            });
+        }
+
+        // Setup Event Listeners
+        function setupEventListeners() {
+            searchInput.addEventListener('input', (e) => { currentFilter.search = e.target.value.toLowerCase(); applyFilters(); });
+            brandFilter.addEventListener('change', (e) => { currentFilter.brand = e.target.value; applyFilters(); });
+            priceFilter.addEventListener('input', (e) => { 
+                currentFilter.maxPrice = parseInt(e.target.value);
+                priceDisplay.textContent = currentFilter.maxPrice.toLocaleString();
+                applyFilters(); 
+            });
+            transmissionRadios.forEach(radio => {
+                radio.addEventListener('change', (e) => { currentFilter.transmission = e.target.value; applyFilters(); });
+            });
+            sortSelect.addEventListener('change', (e) => { currentFilter.sort = e.target.value; applyFilters(); });
+        }
+
+        // Format Currency
+        const formatPrice = (price) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(price);
+
+        // Populate Brands Dropdown
+        function populateBrands() {
+            const brands = [...new Set(cars.map(car => car.brand))].sort();
+            brands.forEach(brand => {
+                const option = document.createElement('option');
+                option.value = brand;
+                option.textContent = brand;
+                brandFilter.appendChild(option);
+            });
+        }
+
+        // Card Template
+        function createCardHTML(car) {
+            const isFav = favorites.has(car.id);
+            return `
+                <div class="car-card bg-dark-900 rounded-xl overflow-hidden border border-white/5 shadow-xl flex flex-col h-full group">
+                    <div class="relative overflow-hidden aspect-[4/3] cursor-pointer" onclick="openModal(${car.id})">
+                        <img src="${car.image}" alt="${car.brand} ${car.name}" class="w-full h-full object-cover car-card-image">
+                        <div class="absolute top-4 left-4 bg-black/60 backdrop-blur-md px-3 py-1 rounded-full text-xs font-bold border border-white/10">
+                            ${car.year}
+                        </div>
+                        <button onclick="event.stopPropagation(); toggleFavorite(${car.id})" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-black/60 backdrop-blur-md flex items-center justify-center text-white hover:text-red-500 transition z-10 border border-white/10">
+                            <i class="${isFav ? 'fa-solid text-red-500' : 'fa-regular'} fa-heart"></i>
+                        </button>
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col">
+                        <div class="text-xs text-brand-500 font-bold uppercase tracking-wider mb-1">${car.brand}</div>
+                        <h3 class="text-xl font-bold text-white mb-2 cursor-pointer hover:text-brand-400 transition" onclick="openModal(${car.id})">${car.name} <span class="text-gray-400 text-sm font-normal">${car.model}</span></h3>
+                        
+                        <div class="grid grid-cols-2 gap-2 text-sm text-gray-400 mb-4 mt-auto">
+                            <div class="flex items-center"><i class="fa-solid fa-gauge-high w-5 text-gray-500"></i> ${car.mileage}</div>
+                            <div class="flex items-center"><i class="fa-solid fa-gear w-5 text-gray-500"></i> ${car.transmission.split('-')[0]}</div>
+                        </div>
+                        
+                        <div class="border-t border-white/10 pt-4 mt-2 flex justify-between items-center">
+                            <div class="text-xl font-bold text-white">${formatPrice(car.price)}</div>
+                            <button onclick="addToCart(${car.id})" class="text-sm bg-white/5 hover:bg-brand-500 border border-white/10 hover:border-transparent text-white px-4 py-2 rounded transition">
+                                <i class="fa-solid fa-plus mr-1"></i> Add
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Render Featured
+        function renderFeatured() {
+            const featuredCars = cars.filter(c => c.featured).slice(0, 3);
+            featuredGrid.innerHTML = featuredCars.map(car => createCardHTML(car)).join('');
+        }
+
+        // Apply Filters and Sort
+        function applyFilters() {
+            let filtered = cars.filter(car => {
+                const matchSearch = (car.brand + " " + car.name + " " + car.model).toLowerCase().includes(currentFilter.search);
+                const matchBrand = currentFilter.brand === 'all' || car.brand === currentFilter.brand;
+                const matchPrice = car.price <= currentFilter.maxPrice;
+                const matchTrans = currentFilter.transmission === 'all' || car.transmission === currentFilter.transmission;
+                return matchSearch && matchBrand && matchPrice && matchTrans;
+            });
+
+            // Sorting
+            if (currentFilter.sort === 'price-asc') filtered.sort((a, b) => a.price - b.price);
+            else if (currentFilter.sort === 'price-desc') filtered.sort((a, b) => b.price - a.price);
+            else if (currentFilter.sort === 'year-desc') filtered.sort((a, b) => b.year - a.year);
+            else if (currentFilter.sort === 'year-asc') filtered.sort((a, b) => a.year - b.year);
+
+            renderCatalog(filtered);
+        }
+
+        // Render Catalog
+        function renderCatalog(filteredCars) {
+            resultsCount.textContent = filteredCars.length;
+            
+            if (filteredCars.length === 0) {
+                catalogGrid.classList.add('hidden');
+                noResults.classList.remove('hidden');
+            } else {
+                catalogGrid.classList.remove('hidden');
+                noResults.classList.add('hidden');
+                catalogGrid.innerHTML = filteredCars.map(car => createCardHTML(car)).join('');
+            }
+        }
+
+        // Reset Filters
+        function resetFilters() {
+            searchInput.value = '';
+            brandFilter.value = 'all';
+            priceFilter.value = 600000;
+            priceDisplay.textContent = '600,000';
+            document.querySelector('input[name="transmission"][value="all"]').checked = true;
+            sortSelect.value = 'default';
+            
+            currentFilter = { search: '', brand: 'all', maxPrice: 600000, transmission: 'all', sort: 'default' };
+            applyFilters();
+        }
+
+        // Modal Logic
+        function openModal(id) {
+            const car = cars.find(c => c.id === id);
+            if (!car) return;
+            
+            const isFav = favorites.has(car.id);
+            const inCart = cart.has(car.id);
+
+            modalContent.innerHTML = `
+                <div class="w-full md:w-1/2 relative">
+                    <img src="${car.image}" alt="${car.name}" class="w-full h-full object-cover min-h-[300px] md:min-h-full">
+                    <div class="absolute inset-0 bg-gradient-to-t from-dark-900 to-transparent md:hidden"></div>
+                </div>
+                <div class="w-full md:w-1/2 p-8 md:p-12 flex flex-col justify-center">
+                    <div class="text-brand-500 font-bold tracking-wider uppercase mb-2">${car.brand}</div>
+                    <h2 class="text-3xl md:text-4xl font-bold text-white mb-2">${car.name}</h2>
+                    <p class="text-xl text-gray-400 mb-6">${car.year} • ${car.model}</p>
+                    
+                    <div class="text-3xl font-bold text-white mb-8">${formatPrice(car.price)}</div>
+                    
+                    <p class="text-gray-300 leading-relaxed mb-8">${car.description}</p>
+                    
+                    <div class="grid grid-cols-2 gap-y-4 gap-x-8 mb-10 text-sm">
+                        <div class="border-b border-white/10 pb-2">
+                            <span class="text-gray-500 block mb-1">Engine</span>
+                            <span class="text-white font-medium">${car.engine}</span>
+                        </div>
+                        <div class="border-b border-white/10 pb-2">
+                            <span class="text-gray-500 block mb-1">Transmission</span>
+                            <span class="text-white font-medium">${car.transmission}</span>
+                        </div>
+                        <div class="border-b border-white/10 pb-2">
+                            <span class="text-gray-500 block mb-1">Mileage</span>
+                            <span class="text-white font-medium">${car.mileage}</span>
+                        </div>
+                        <div class="border-b border-white/10 pb-2">
+                            <span class="text-gray-500 block mb-1">Availability</span>
+                            <span class="text-green-400 font-medium">In Stock</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex gap-4 mt-auto">
+                        <button onclick="addToCart(${car.id})" class="flex-1 bg-brand-500 hover:bg-brand-600 text-white font-bold py-4 rounded-lg transition shadow-lg shadow-brand-500/20">
+                            ${inCart ? 'In Inquiry Cart' : 'Add to Inquiry'}
+                        </button>
+                        <button onclick="toggleFavorite(${car.id}); openModal(${car.id})" class="w-14 h-14 bg-dark-800 hover:bg-white/10 border border-white/10 rounded-lg flex items-center justify-center transition text-xl">
+                            <i class="${isFav ? 'fa-solid text-red-500' : 'fa-regular text-white'} fa-heart"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Action Logic
+        function toggleFavorite(id) {
+            if (favorites.has(id)) {
+                favorites.delete(id);
+                showToast('Removed from favorites.');
+            } else {
+                favorites.add(id);
+                showToast('Added to favorites!');
+            }
+            updateBadges();
+            applyFilters(); // Re-render to update heart icons in grid
+            renderFeatured();
+        }
+
+        function addToCart(id) {
+            if (!cart.has(id)) {
+                cart.add(id);
+                showToast('Vehicle added to inquiry cart.');
+                updateBadges();
+            } else {
+                showToast('Vehicle is already in your cart.');
+            }
+        }
+
+        function updateBadges() {
+            const favCount = document.getElementById('fav-count');
+            const cartCount = document.getElementById('cart-count');
+            
+            favCount.textContent = favorites.size;
+            if (favorites.size > 0) favCount.classList.remove('hidden');
+            else favCount.classList.add('hidden');
+            
+            cartCount.textContent = cart.size;
+            if (cart.size > 0) cartCount.classList.remove('hidden');
+            else cartCount.classList.add('hidden');
+        }
+
+        function toggleView(view) {
+            // Very simple simulation of viewing favorites/cart
+            if (view === 'favorites') {
+                if(favorites.size === 0) { showToast("Your favorites list is empty."); return; }
+                const favCars = cars.filter(c => favorites.has(c.id));
+                document.getElementById('catalog').scrollIntoView();
+                renderCatalog(favCars);
+                showToast(`Viewing ${favorites.size} favorite vehicles.`);
+            } else if (view === 'cart') {
+                if(cart.size === 0) { showToast("Your inquiry cart is empty."); return; }
+                const cartCars = cars.filter(c => cart.has(c.id));
+                document.getElementById('catalog').scrollIntoView();
+                renderCatalog(cartCars);
+                showToast(`Viewing ${cart.size} vehicles in cart.`);
+            }
+        }
+
+        // Toast Notification System
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'bg-dark-800 border border-white/10 text-white px-6 py-4 rounded-lg shadow-2xl flex items-center gap-3 toast-enter';
+            toast.innerHTML = `<i class="fa-solid fa-circle-check text-brand-500"></i> <span>${message}</span>`;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(100%)';
+                toast.style.transition = 'all 0.3s ease-in';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Run
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
